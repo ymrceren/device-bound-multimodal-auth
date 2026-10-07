@@ -1,10 +1,10 @@
-# 🛡️ NexusAuth: Zero-Trust, Device-Bound Biometric 2FA E-Commerce Architecture
+#  NexusAuth: Zero-Trust, Device-Bound Biometric 2FA E-Commerce Architecture
 
 An enterprise-grade, end-to-end security architecture developed for modern e-commerce ecosystems. This project addresses vulnerabilities inherent in conventional 2FA systems (such as SMS interception, SIM swapping, and credential phishing) by introducing an **Application-Layer Cryptographic Handshake**, **Hardware Device Binding**, **Local Biometrics**, and **Modern Key Derivation Functions (Argon2id)**.
 
 ---
 
-## 📑 Table of Contents
+##  Table of Contents
 - [Executive Overview](#-executive-overview)
 - [Key Innovations & Threat Modeling](#-key-innovations--threat-modeling)
 - [Cryptographic Primitives & Algorithms](#-cryptographic-primitives--algorithms)
@@ -16,7 +16,7 @@ An enterprise-grade, end-to-end security architecture developed for modern e-com
 
 ---
 
-## 🌟 Executive Overview
+##  Executive Overview
 
 Traditional Two-Factor Authentication (SMS OTP, basic TOTP apps) often leaves endpoints vulnerable to:
 1. **Man-in-the-Middle (MitM) & Reverse Proxies:** Attackers relaying one-time codes in real time.
@@ -30,7 +30,7 @@ Traditional Two-Factor Authentication (SMS OTP, basic TOTP apps) often leaves en
 
 ---
 
-## 🚀 Key Innovations & Threat Modeling
+##  Key Innovations & Threat Modeling
 
 | Threat Vector | Conventional Weakness | NexusAuth Mitigation |
 | :--- | :--- | :--- |
@@ -42,7 +42,7 @@ Traditional Two-Factor Authentication (SMS OTP, basic TOTP apps) often leaves en
 
 ---
 
-## 🔬 Cryptographic Primitives & Algorithms
+##  Cryptographic Primitives & Algorithms
 
 ### 1. Argon2id (Hybrid Key Derivation)
 - **Role:** Password Hashing & Key Derivation.
@@ -62,7 +62,7 @@ Traditional Two-Factor Authentication (SMS OTP, basic TOTP apps) often leaves en
 
 ---
 
-## 🔄 End-to-End Authentication Lifecycle
+##  End-to-End Authentication Lifecycle
 
 1. **Step 1: Web Challenge Request**
    * The user enters their username, primary web password, and solves the reCAPTCHA on the React dashboard.
@@ -92,3 +92,45 @@ Traditional Two-Factor Authentication (SMS OTP, basic TOTP apps) often leaves en
    * The web client polls `/status/:token`.
    * Upon detecting verification, the backend permanently consumes the challenge record and issues a signed **JWT session token**.
    * The web client redirects the authenticated user to the protected dashboard.
+
+
+
+   ---
+
+##  System Architecture
+
+* **Backend:** Node.js, Express.js, MySQL (`mysql2/promise`)
+* **Web Frontend:** React, Tailwind CSS, HTML5 QR Generation, Axios
+* **Mobile Client:** Flutter, Local Auth (Biometric Enclave), PointyCastle / Crypto
+* **Security & Logging:** Node.js `crypto`, JWT (`jsonwebtoken`), Custom Audit Trails
+
+---
+
+##  Database Schema & Security Primitives
+
+The architecture relies on relational isolation with fine-grained tracking:
+
+### `users` Table
+* `id`: Primary Key (INT).
+* `username`, `email`: Unique identity anchors.
+* `web_password_hash`, `web_password_salt`: Primary web credentials (Argon2id).
+* `mobile_password_hash`, `mobile_password_salt`: Secondary 2FA mobile credentials (Argon2id).
+* `registered_device_id`: Fixed hardware fingerprint assigned on first mobile pairing.
+* `failed_login_attempts`: Brute-force failure counter.
+* `lockout_until`: Dynamic timestamp blocking access upon threshold breach.
+
+### `login_challenges` Table
+* `id`: Primary Key.
+* `user_id`: Foreign key linked to user entity.
+* `challenge_token_hash`: SHA-256 digest of the CSPRNG token (prevents plaintext storage).
+* `is_used`: Atomic boolean flag ensuring single-use validity.
+* `expires_at`: Strict 3-minute TTL boundary.
+
+### `audit_logs` Table
+* `id`: Primary Key.
+* `user_id`: Subject tracking identifier (nullable for anonymous attacks).
+* `action`: Specific audit tag (`LOGIN_STEP1_SUCCESS`, `LOGIN_STEP2_BLOCKED`, etc.).
+* `ip_address`: Source IPv4/IPv6 address.
+* `user_agent`: Client signature string.
+* `status`: Execution state (`SUCCESS` / `FAILED`).
+* `details`: Contextual event telemetry.
