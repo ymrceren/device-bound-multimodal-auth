@@ -1,0 +1,29 @@
+# Gizli bilgiler ve anahtarlar (GitHub'a ASLA gitmeyecekler)
+.env
+*.pem
+ecommerce-backend/keys/
+keys/
+
+# Bağımlılıklar (Gereksiz ağırlık yapan paketler)
+node_modules/
+ecommerce-backend/node_modules/
+ecommerce-web/node_modules/
+
+# Flutter & Android derleme çıktıları
+ecommerce_mobile/.dart_tool/
+ecommerce_mobile/.flutter-plugins
+ecommerce_mobile/.flutter-plugins-dependencies
+ecommerce_mobile/build/
+ecommerce_mobile/*.apk
+ecommerce_mobile/*.aab
+ecommerce_mobile/.pub-cache/
+ecommerce_mobile/.pub/
+
+# React derleme çıktıları
+ecommerce-web/build/
+
+# Editör dosyaları
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
